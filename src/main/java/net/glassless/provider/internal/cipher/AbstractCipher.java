@@ -427,7 +427,7 @@ abstract class AbstractCipher extends CipherSpi {
          // Step 3: Combine all outputs
          byte[] outputFromCurrentUpdate = (currentUpdateOutputLen > 0) ? currentUpdateOutputSegment.asSlice(0, currentUpdateOutputLen).toArray(ValueLayout.JAVA_BYTE) : new byte[0];
          byte[] outputFromFinal = (finalCiphertextLen > 0) ? finalOutputSegment.asSlice(0, finalCiphertextLen).toArray(ValueLayout.JAVA_BYTE) : new byte[0];
-         byte[] gcmTagBytes = (tagSegment != MemorySegment.NULL) ? tagSegment.toArray(ValueLayout.JAVA_BYTE) : new byte[0];
+         byte[] gcmTagBytes = (!tagSegment.equals(MemorySegment.NULL)) ? tagSegment.toArray(ValueLayout.JAVA_BYTE) : new byte[0];
 
          int totalOutputArrayLen = outputFromCurrentUpdate.length + outputFromFinal.length + gcmTagBytes.length;
          byte[] finalOutput = new byte[totalOutputArrayLen];
