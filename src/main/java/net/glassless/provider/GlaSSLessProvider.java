@@ -331,6 +331,7 @@ import net.glassless.provider.internal.slhdsa.SLHDSA_SHAKE_256fKeyPairGenerator;
 import net.glassless.provider.internal.slhdsa.SLHDSA_SHAKE_256fSignature;
 import net.glassless.provider.internal.slhdsa.SLHDSA_SHAKE_256sKeyPairGenerator;
 import net.glassless.provider.internal.slhdsa.SLHDSA_SHAKE_256sSignature;
+import net.glassless.provider.internal.ssl.GlaSSLessSSLContext;
 
 /**
  * OpenSSL-based JCA Provider using Java's Foreign Function &amp; Memory API.
@@ -360,6 +361,7 @@ public class GlaSSLessProvider extends Provider {
    public static final String SECURE_RANDOM = "SecureRandom";
    public static final String KDF = "KDF";
    public static final String KEM = "KEM";
+   public static final String SSL_CONTEXT = "SSLContext";
 
    private final boolean fipsMode;
    private final boolean hybridMode;
@@ -397,6 +399,7 @@ public class GlaSSLessProvider extends Provider {
       registerAlgorithmParameterGeneratorServices();
       registerKDFServices();
       registerKEMServices();
+      registerSSLContextServices();
    }
 
    /**
@@ -1613,6 +1616,18 @@ public class GlaSSLessProvider extends Provider {
       }
       // EC-based hybrid KEMs (SecP256r1MLKEM768, SecP384r1MLKEM1024) are not currently
       // supported because OpenSSL 3.5 doesn't provide raw key export for these types.
+   }
+
+   private void registerSSLContextServices() {
+      if (!fipsMode) {
+         return;
+      }
+      putService(new Service(this, SSL_CONTEXT, "TLS",
+         GlaSSLessSSLContext.TLS.class.getName(), null, null));
+      putService(new Service(this, SSL_CONTEXT, "TLSv1.3",
+         GlaSSLessSSLContext.TLSv13.class.getName(), null, null));
+      putService(new Service(this, SSL_CONTEXT, "TLSv1.2",
+         GlaSSLessSSLContext.TLSv12.class.getName(), null, null));
    }
 
    @Override

@@ -45,6 +45,8 @@
 
       <!-- Dependency versions -->
       <bc-fips.version>2.1.2</bc-fips.version>
+      <bcprov.version>1.84</bcprov.version>
+      <jmh.include>.*Benchmark.*</jmh.include>
       <jmh.version>1.37</jmh.version>
       <junit.version>6.0.3</junit.version>
 
@@ -110,6 +112,12 @@
          <artifactId>bc-fips</artifactId>
          <version>${bc-fips.version}</version>
          <scope>test</scope>
+      </dependency>
+      <dependency>
+         <groupId>org.bouncycastle</groupId>
+         <artifactId>bcprov-jdk18on</artifactId>
+         <version>${bcprov.version}</version>
+         <scope>provided</scope>
       </dependency>
    </dependencies>
 
@@ -498,12 +506,83 @@
                         <argument>json</argument>
                         <argument>-rff</argument>
                         <argument>${project.build.directory}/jmh-results.json</argument>
-                        <argument>.*Benchmark.*</argument>
+                        <argument>${jmh.include}</argument>
                      </arguments>
                   </configuration>
                   <executions>
                      <execution>
                         <id>run-benchmarks</id>
+                        <goals>
+                           <goal>exec</goal>
+                        </goals>
+                        <phase>test</phase>
+                     </execution>
+                  </executions>
+               </plugin>
+               <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-surefire-plugin</artifactId>
+                  <version>${version.maven-surefire-plugin}</version>
+                  <configuration>
+                     <skipTests>true</skipTests>
+                  </configuration>
+               </plugin>
+            </plugins>
+         </build>
+      </profile>
+      <!-- KDF benchmarks: uses bcprov (non-FIPS) instead of bc-fips to avoid signer conflict -->
+      <profile>
+         <id>benchmarks-kdf</id>
+         <dependencies>
+            <dependency>
+               <groupId>org.bouncycastle</groupId>
+               <artifactId>bcprov-jdk18on</artifactId>
+               <version>${bcprov.version}</version>
+               <scope>test</scope>
+            </dependency>
+         </dependencies>
+         <build>
+            <plugins>
+               <!-- Build classpath excluding bc-fips (signer conflict with bcprov) -->
+               <plugin>
+                  <groupId>org.apache.maven.plugins</groupId>
+                  <artifactId>maven-dependency-plugin</artifactId>
+                  <executions>
+                     <execution>
+                        <id>build-kdf-classpath</id>
+                        <goals>
+                           <goal>build-classpath</goal>
+                        </goals>
+                        <phase>process-test-classes</phase>
+                        <configuration>
+                           <outputProperty>kdf.classpath</outputProperty>
+                           <excludeArtifactIds>bc-fips</excludeArtifactIds>
+                           <includeScope>test</includeScope>
+                        </configuration>
+                     </execution>
+                  </executions>
+               </plugin>
+               <plugin>
+                  <groupId>org.codehaus.mojo</groupId>
+                  <artifactId>exec-maven-plugin</artifactId>
+                  <version>${version.exec-maven-plugin}</version>
+                  <configuration>
+                     <executable>java</executable>
+                     <arguments>
+                        <argument>--enable-native-access=ALL-UNNAMED</argument>
+                        <argument>-classpath</argument>
+                        <argument>${kdf.classpath}:${project.build.outputDirectory}:${project.build.testOutputDirectory}</argument>
+                        <argument>org.openjdk.jmh.Main</argument>
+                        <argument>-rf</argument>
+                        <argument>json</argument>
+                        <argument>-rff</argument>
+                        <argument>${project.build.directory}/jmh-results.json</argument>
+                        <argument>Argon2Benchmark</argument>
+                     </arguments>
+                  </configuration>
+                  <executions>
+                     <execution>
+                        <id>run-kdf-benchmarks</id>
                         <goals>
                            <goal>exec</goal>
                         </goals>
