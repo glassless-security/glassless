@@ -3,6 +3,8 @@ package net.glassless.provider;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Locale;
 
 import net.glassless.provider.internal.OpenSSLCrypto;
 
@@ -24,6 +26,23 @@ public final class FIPSStatus {
 
    private static final String FIPS_MODE_PROPERTY = "glassless.fips.mode";
    private static final String CRYPTO_POLICIES_STATE_FILE = "/etc/crypto-policies/state/current";
+
+   private static final String[] DENIED_CIPHER_SUITE_PATTERNS = {
+      "CHACHA20",
+      "3DES",
+      "DES_CBC",
+      "DES40",
+      "RC4",
+      "RC2",
+      "NULL",
+      "_anon_",
+      "EXPORT",
+      "MD5",
+      "CAMELLIA",
+      "ARIA",
+      "SEED",
+      "IDEA",
+   };
 
    private static volatile Boolean cachedFIPSMode = null;
 
@@ -118,6 +137,43 @@ public final class FIPSStatus {
       synchronized (FIPSStatus.class) {
          cachedFIPSMode = null;
       }
+   }
+
+   /**
+    * Filters an array of TLS cipher suite names, returning only those that are
+    * FIPS-approved. Suites using non-approved algorithms (ChaCha20, 3DES, RC4,
+    * Camellia, ARIA, etc.) are removed.
+    *
+    * @param suites the cipher suite names to filter
+    * @return a new array containing only FIPS-approved cipher suites, or null if the input is null
+    */
+   public static String[] filterCipherSuites(String[] suites) {
+      if (suites == null) {
+         return null;
+      }
+      return Arrays.stream(suites)
+         .filter(FIPSStatus::isFIPSApprovedCipherSuite)
+         .toArray(String[]::new);
+   }
+
+   /**
+    * Returns whether a TLS cipher suite name is FIPS-approved.
+    *
+    * <p>A cipher suite is considered non-FIPS if its name contains any of the
+    * following patterns: CHACHA20, 3DES, DES_CBC, DES40, RC4, RC2, NULL,
+    * _anon_, EXPORT, MD5, CAMELLIA, ARIA, SEED, IDEA.
+    *
+    * @param cipherSuite the cipher suite name to check
+    * @return true if the cipher suite is FIPS-approved, false otherwise
+    */
+   public static boolean isFIPSApprovedCipherSuite(String cipherSuite) {
+      String upper = cipherSuite.toUpperCase(Locale.ROOT);
+      for (String pattern : DENIED_CIPHER_SUITE_PATTERNS) {
+         if (upper.contains(pattern)) {
+            return false;
+         }
+      }
+      return true;
    }
 
    /**
