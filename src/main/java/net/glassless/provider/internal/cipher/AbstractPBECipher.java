@@ -102,8 +102,8 @@ abstract class AbstractPBECipher extends AbstractCipher {
 
       // Build an IvParameterSpec for the parent class
       IvParameterSpec ivParamSpec;
-      if (ivSpec instanceof IvParameterSpec) {
-         ivParamSpec = (IvParameterSpec) ivSpec;
+      if (ivSpec instanceof IvParameterSpec ivps) {
+         ivParamSpec = ivps;
       } else {
          // Generate random IV if not provided
          byte[] ivBytes = new byte[IV_LENGTH];

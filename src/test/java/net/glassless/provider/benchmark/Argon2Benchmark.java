@@ -77,7 +77,7 @@ public class Argon2Benchmark {
       char[] password = "benchmark-password".toCharArray();
 
       // Setup GlaSSLess (requires OpenSSL 3.2+)
-      String opensslName = algorithm.toUpperCase();
+      String opensslName = algorithm.toUpperCase(java.util.Locale.ROOT);
       glasslessAvailable = OpenSSLCrypto.isAlgorithmAvailable("KDF", opensslName);
 
       if (glasslessAvailable) {

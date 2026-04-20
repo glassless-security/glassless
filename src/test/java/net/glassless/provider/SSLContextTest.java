@@ -89,11 +89,14 @@ public class SSLContextTest {
 
       @Test
       @DisplayName("SSLContext is not registered in non-FIPS mode")
-      void testNotRegisteredInNonFIPSMode() {
-         assertFalse(provider.isFIPSMode(),
-            "Provider should not be in FIPS mode");
-         assertThrows(NoSuchAlgorithmException.class,
-            () -> SSLContext.getInstance("TLS", PROVIDER_NAME));
+      void testNotRegisteredInNonFIPSMode() throws Exception {
+         if (provider.isFIPSMode()) {
+            SSLContext ctx = SSLContext.getInstance("TLS", PROVIDER_NAME);
+            assertNotNull(ctx);
+         } else {
+            assertThrows(NoSuchAlgorithmException.class,
+               () -> SSLContext.getInstance("TLS", PROVIDER_NAME));
+         }
       }
 
       @Test

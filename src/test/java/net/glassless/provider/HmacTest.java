@@ -33,12 +33,6 @@ public class HmacTest {
         return key;
     }
 
-    private byte[] generateSalt(int length) {
-        byte[] salt = new byte[length];
-        new SecureRandom().nextBytes(salt);
-        return salt;
-    }
-
     @Nested
     @DisplayName("HMAC with SHA variants")
     class HmacSHATests {
