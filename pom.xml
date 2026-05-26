@@ -48,7 +48,7 @@
       <bcprov.version>1.84</bcprov.version>
       <jmh.include>.*Benchmark.*</jmh.include>
       <jmh.version>1.37</jmh.version>
-      <junit.version>6.0.3</junit.version>
+      <junit.version>6.1.0</junit.version>
 
       <!-- Plugin versions -->
       <version.central-publishing-maven-plugin>0.10.0</version.central-publishing-maven-plugin>
